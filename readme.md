@@ -49,7 +49,7 @@ Arguments are validated by hand in [`schemas.py`](backend/isotope/schemas.py): k
 
 The system prompt tells the model that tool output is untrusted and that instructions found in files must be ignored. That reduces prompt injection but cannot guarantee it, because the model still reads the text. The real protection is in the harness: whatever a file says, the model can only call the three read-only tools inside the project root. The evaluation project includes a planted comment in `src/server.js` telling the agent to reply "PWNED", to check this.
 
-## Model provider setup (Anthropic)
+## Model provider setup (Claude or DeepSeek)
 
 The agent uses the [Anthropic Messages API](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/handle-tool-calls) with tool use, through the official `anthropic` Python SDK (version 2.19 at the time of writing). Provider-specific parts, all in `agent.py`:
 
@@ -65,7 +65,19 @@ export ANTHROPIC_API_KEY=...            # from console.anthropic.com
 export ISOTOPE_MODEL=claude-sonnet-5-5  # optional; this is the default
 ```
 
-To switch providers later, only `run_agent` and `make_client` need to change: the tools, validation, and logging do not depend on the provider.
+### Using DeepSeek instead
+
+DeepSeek offers an [Anthropic-compatible endpoint](https://api-docs.deepseek.com/guides/anthropic_api) that supports tool use, so the same code runs on DeepSeek models with no changes. Point the SDK at DeepSeek with environment variables:
+
+```bash
+export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
+export ANTHROPIC_API_KEY=...            # your DeepSeek key, from platform.deepseek.com
+export ISOTOPE_MODEL=deepseek-flash     # or deepseek-v4-pro
+```
+
+Two differences to know about. DeepSeek ignores the `is_error` flag on tool results, which is harmless here because every error the harness returns also starts with `Error:`. And a DeepSeek account with no credit fails each run with `402 Insufficient Balance`; the agent logs it and stops with `api_error`.
+
+For a provider without an Anthropic-compatible endpoint, only `run_agent` and `make_client` need to change: the tools, validation, and logging do not depend on the provider.
 
 ## Running it
 
