@@ -1,0 +1,9 @@
+{
+  "name": "tiny-todo",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}

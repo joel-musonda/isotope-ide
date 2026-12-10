@@ -1,0 +1,17 @@
+[project]
+name = "isotope"
+version = "0.1.0"
+description = "Isotope Phase 1: a read-only, tool-using agent that inspects a local project"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.19,<3",
+    "fastapi>=0.166",
+    "uvicorn>=0.38",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
